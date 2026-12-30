@@ -1,56 +1,44 @@
-# Welcome to your Expo app 👋
+# Mo Kouran
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Offline electricity bill checker for homes in Mauritius on CEB tariffs 110A, 110, 120 and 140. It predicts the next bill from meter readings, checks a bill that has arrived, and keeps dated readings with photos. It can follow more than one meter, in Kreol, French or English.
 
-## Get started
+- `npx expo start --go --lan` runs it in Expo Go (SDK 58)
+- `npm test` checks the calculations
+- `npm run typecheck` and `npm run lint`
 
-1. Install dependencies
+`src/lib/power.ts` holds all the calculations and the saved data shape. `src/lib/rules.ts` holds every rate, with its date and source.
 
-   ```bash
-   npm install
-   ```
+<!-- screenshots:start -->
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/forecast.png" width="240" alt="What the next bill will cost"><br>What the next bill will cost</td>
+    <td align="center" valign="top"><img src="docs/screenshots/readings.png" width="240" alt="Units a month and every reading"><br>Units a month and every reading</td>
+    <td align="center" valign="top"><img src="docs/screenshots/bill.png" width="240" alt="A catch-up bill, checked both ways"><br>A catch-up bill, checked both ways</td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/rates.png" width="240" alt="Type in new rates when they change"><br>Type in new rates when they change</td>
+  </tr>
+</table>
 
-2. Start the app
+<sub>Rendered in a browser. System controls look different on a phone.</sub>
+<!-- screenshots:end -->
 
-   ```bash
-   npx expo start
-   ```
+## What the tariff notices settled
 
-In the output, you'll find options to open the app in a
+Read on 30 December 2026 in [General Notice 473 of 2026](https://ceb.mu/files/files/publications/regulations/electricity_tariff_2026.pdf), [General Notice 1804 of 2022](https://ceb.mu/files/files/tariffs/Tariff_Schedule_Feb2023_URA.pdf) and CEB's [meter rental rates](https://ceb.mu/files/files/tariffs/Meter%20Rental%20Rates.pdf):
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- **Meter rent** is Rs 20 a month for a single-phase meter and Rs 120 for a three-phase one. The app adds it, so its "whole bill" figure is energy plus rent. A bill can also be checked on its energy line alone.
+- **Rounding:** bills are rounded to the nearest rupee.
+- **Tariff by declared load:** 110 is up to 300 W, 120 is 301 to 5,000 W, 140 is above that. 110A is the social tariff, unchanged in 2026.
+- **Rates before May 2026** are built in from 1 February 2023, so older bills can be checked.
+- **A rate change inside a bill:** the 2026 notice says bills for May 2026 are pro rata by day. The app prices all the units at each set of rates and weighs the results by days. The notice does not say how the steps apply to each part, so this is our reading of it.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Still open
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- **Try it on a phone.** So far it has run in a browser, and its Android bundle compiles. The camera, date picker, PDF sharing, and backup and restore need a real device.
+- **Reproduce five real bills** before release. No real bill has been checked yet.
+- **Steps on catch-up bills:** the notices give rates "per month or part thereof" and say nothing about bills of several months. The app shows both figures and words it as a question for CEB.
+- **Short and long months:** steps are not scaled for bills of 28 or 33 days, for the same reason. Test this on real bills.
+- **Other bill lines** beyond energy and meter rent were not confirmed.
+- **Kreol:** have a fluent speaker check `src/lib/i18n.ts`.
+- `app.json` blocks the `INTERNET` permission. A development build needs it to reach Metro, so remove that line for one.
